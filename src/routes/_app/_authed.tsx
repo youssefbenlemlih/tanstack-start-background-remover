@@ -2,7 +2,7 @@ import { LoginOrSignUp } from "@/components/LoginOrSignUp";
 import { getUserFn } from "@/lib/auth";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_authed")({
+export const Route = createFileRoute("/_app/_authed")({
   component: RouteComponent,
   beforeLoad: async () => {
     try {

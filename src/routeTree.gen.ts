@@ -9,12 +9,14 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as AuthedRouteImport } from './routes/_authed'
+import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AuthedProjectsRouteImport } from './routes/_authed/projects'
+import { Route as AppAuthedRouteImport } from './routes/_app/_authed'
+import { Route as AppAuthedProjectsIndexRouteImport } from './routes/_app/_authed/projects.index'
+import { Route as AppAuthedProjectsNameRouteImport } from './routes/_app/_authed/projects.$name'
 
-const AuthedRoute = AuthedRouteImport.update({
-  id: '/_authed',
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -22,46 +24,65 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthedProjectsRoute = AuthedProjectsRouteImport.update({
-  id: '/projects',
-  path: '/projects',
-  getParentRoute: () => AuthedRoute,
+const AppAuthedRoute = AppAuthedRouteImport.update({
+  id: '/_authed',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAuthedProjectsIndexRoute = AppAuthedProjectsIndexRouteImport.update({
+  id: '/projects/',
+  path: '/projects/',
+  getParentRoute: () => AppAuthedRoute,
+} as any)
+const AppAuthedProjectsNameRoute = AppAuthedProjectsNameRouteImport.update({
+  id: '/projects/$name',
+  path: '/projects/$name',
+  getParentRoute: () => AppAuthedRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
-  '/projects': typeof AuthedProjectsRoute
+  '/projects/$name': typeof AppAuthedProjectsNameRoute
+  '/projects': typeof AppAuthedProjectsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/projects': typeof AuthedProjectsRoute
+  '/projects/$name': typeof AppAuthedProjectsNameRoute
+  '/projects': typeof AppAuthedProjectsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
-  '/_authed': typeof AuthedRouteWithChildren
-  '/_authed/projects': typeof AuthedProjectsRoute
+  '/_app': typeof AppRouteWithChildren
+  '/_app/_authed': typeof AppAuthedRouteWithChildren
+  '/_app/_authed/projects/$name': typeof AppAuthedProjectsNameRoute
+  '/_app/_authed/projects/': typeof AppAuthedProjectsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/projects'
+  fullPaths: '/' | '/projects/$name' | '/projects'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/projects'
-  id: '__root__' | '/' | '/_authed' | '/_authed/projects'
+  to: '/' | '/projects/$name' | '/projects'
+  id:
+    | '__root__'
+    | '/'
+    | '/_app'
+    | '/_app/_authed'
+    | '/_app/_authed/projects/$name'
+    | '/_app/_authed/projects/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
-  AuthedRoute: typeof AuthedRouteWithChildren
+  AppRoute: typeof AppRouteWithChildren
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/_authed': {
-      id: '/_authed'
+    '/_app': {
+      id: '/_app'
       path: ''
       fullPath: ''
-      preLoaderRoute: typeof AuthedRouteImport
+      preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -71,30 +92,57 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authed/projects': {
-      id: '/_authed/projects'
+    '/_app/_authed': {
+      id: '/_app/_authed'
+      path: ''
+      fullPath: ''
+      preLoaderRoute: typeof AppAuthedRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/_authed/projects/': {
+      id: '/_app/_authed/projects/'
       path: '/projects'
       fullPath: '/projects'
-      preLoaderRoute: typeof AuthedProjectsRouteImport
-      parentRoute: typeof AuthedRoute
+      preLoaderRoute: typeof AppAuthedProjectsIndexRouteImport
+      parentRoute: typeof AppAuthedRoute
+    }
+    '/_app/_authed/projects/$name': {
+      id: '/_app/_authed/projects/$name'
+      path: '/projects/$name'
+      fullPath: '/projects/$name'
+      preLoaderRoute: typeof AppAuthedProjectsNameRouteImport
+      parentRoute: typeof AppAuthedRoute
     }
   }
 }
 
-interface AuthedRouteChildren {
-  AuthedProjectsRoute: typeof AuthedProjectsRoute
+interface AppAuthedRouteChildren {
+  AppAuthedProjectsNameRoute: typeof AppAuthedProjectsNameRoute
+  AppAuthedProjectsIndexRoute: typeof AppAuthedProjectsIndexRoute
 }
 
-const AuthedRouteChildren: AuthedRouteChildren = {
-  AuthedProjectsRoute: AuthedProjectsRoute,
+const AppAuthedRouteChildren: AppAuthedRouteChildren = {
+  AppAuthedProjectsNameRoute: AppAuthedProjectsNameRoute,
+  AppAuthedProjectsIndexRoute: AppAuthedProjectsIndexRoute,
 }
 
-const AuthedRouteWithChildren =
-  AuthedRoute._addFileChildren(AuthedRouteChildren)
+const AppAuthedRouteWithChildren = AppAuthedRoute._addFileChildren(
+  AppAuthedRouteChildren,
+)
+
+interface AppRouteChildren {
+  AppAuthedRoute: typeof AppAuthedRouteWithChildren
+}
+
+const AppRouteChildren: AppRouteChildren = {
+  AppAuthedRoute: AppAuthedRouteWithChildren,
+}
+
+const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
-  AuthedRoute: AuthedRouteWithChildren,
+  AppRoute: AppRouteWithChildren,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
