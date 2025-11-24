@@ -23,6 +23,7 @@ export const uploadImageFn = createServerFn({ method: "POST" })
       .from("images")
       .upload(filePath, data.file, { contentType: data.contenType });
     if (error) throw new Error(error.message);
+    return fileName;
   });
 
 export const getUploadedImagesFn = createServerFn().handler(async () => {
@@ -30,7 +31,7 @@ export const getUploadedImagesFn = createServerFn().handler(async () => {
   const userId = await getUserId();
   const { error, data } = await supabase.storage.from("images").list(userId);
   if (error) throw new Error(error.message);
-  return data;
+  return data.filter((image) => !image.name.startsWith("no-bg"));
 });
 
 export const getImageUrlFn = createServerFn()
@@ -57,11 +58,12 @@ export const removeImageBackgroundFn = createServerFn()
       .from("images")
       .createSignedUrl(filePath, 60 * 60);
     if (error) throw new Error(error.message);
-    const {
-      result: { image_url },
-    } = await removeBackgroundImageBria(urlData.signedUrl);
+    const result = await removeBackgroundImageBria(urlData.signedUrl);
     const newFilePath = `${userId}/${getImageWithouBackgroundName(fileName)}`;
-    await uploadFileToSupabaseFromUrl({ path: newFilePath, url: image_url });
+    await uploadFileToSupabaseFromUrl({
+      path: newFilePath,
+      url: result.result.image_url,
+    });
   });
 export const getImageWithouBackgroundName = (fileName: string) =>
   `no-bg-${fileName}`;
@@ -73,7 +75,7 @@ const removeBackgroundImageBria = createServerOnlyFn(
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          api_token: process.env.BRIA_AI_KEY!,
+          api_token: process.env.BRIA_API_KEY!,
         },
         body: JSON.stringify({ image: originalImageUrl, sync: true }),
       }

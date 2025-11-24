@@ -38,7 +38,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
       <head>
         <HeadContent />
       </head>
-      <body>
+      <body className="dark">
         <div className="flex p-2 border-b gap-2">
           <Link to="/" activeProps={{ className: "font-bold" }}>
             Home

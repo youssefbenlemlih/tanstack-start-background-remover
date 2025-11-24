@@ -7,10 +7,19 @@ import {
   uploadImageFn,
 } from "./bg-remover";
 
-export const useUploadImage = () => useMutation({ mutationFn: uploadImageFn });
+export const useUploadImage = () =>
+  useMutation({
+    mutationFn: uploadImageFn,
+    onSuccess: (_, _1, _2, context) =>
+      context.client.invalidateQueries({ queryKey: ["uploads"] }),
+  });
 
 export const useRemoveImageBackground = () =>
-  useMutation({ mutationFn: removeImageBackgroundFn });
+  useMutation({
+    mutationFn: removeImageBackgroundFn,
+    onSuccess: (_, _1, _2, context) =>
+      context.client.invalidateQueries({ queryKey: ["image-url"] }),
+  });
 
 export const useUploads = () =>
   useQuery({
@@ -25,4 +34,4 @@ export const useImageUrl = (name: string) =>
   });
 
 export const useImageWithoutBgUrl = (name: string) =>
-  getImageWithouBackgroundName(name);
+  useImageUrl(getImageWithouBackgroundName(name));

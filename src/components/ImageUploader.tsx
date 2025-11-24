@@ -4,26 +4,28 @@ import {
   DropzoneEmptyState,
 } from "@/components/ui/shadcn-io/dropzone";
 import { useUploadImage } from "@/lib/query";
+import { useNavigate } from "@tanstack/react-router";
 import { FileCheck, FileWarning } from "lucide-react";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Spinner } from "./ui/spinner";
 
 export const ImageUploader = () => {
-  const { mutate, status, error, reset } = useUploadImage();
+  const { mutateAsync, status, error, reset } = useUploadImage();
+  const navigate = useNavigate();
   const handleDrop = async (files: File[]) => {
     const file = files[0];
     const arrayBuffer = await file.arrayBuffer();
     const uint8Array = new Uint8Array(arrayBuffer);
-    mutate({
+    mutateAsync({
       data: {
         file: uint8Array,
         contenType: file.type,
       },
-    });
+    }).then((name) => navigate({ to: "/projects/$name", params: { name } }));
   };
   return (
-    <>
+    <div className="max-w-lg mx-auto">
       {status === "idle" && (
         <Dropzone
           className="aspect-video"
@@ -57,6 +59,6 @@ export const ImageUploader = () => {
           <Button onClick={reset}>Retry</Button>
         </Card>
       )}
-    </>
+    </div>
   );
 };
